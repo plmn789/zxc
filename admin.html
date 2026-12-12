@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nova 应用站 · 后台管理</title>
+<meta name="robots" content="noindex, nofollow" />
+<style>
+  :root{--bg:#fff;--fg:#0f172a;--muted:#64748b;--card:#f8fafc;--border:#e5e9f0;--accent:#6366f1;--accent-2:#0ea5e9;--danger:#ef4444;--ok:#10b981;--shadow:0 12px 32px -14px rgba(15,23,42,.28);--radius:16px;--max:960px}
+  html[data-theme="dark"]{--bg:#0b1020;--fg:#e6ecf7;--muted:#94a3b8;--card:#121a2f;--border:#1f2a44;--accent:#818cf8;--accent-2:#38bdf8;--danger:#f87171;--ok:#34d399;--shadow:0 12px 32px -14px rgba(0,0,0,.7)}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.7;transition:background .3s,color .3s;-webkit-font-smoothing:antialiased}
+  .container{max-width:var(--max);margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .head{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+  .logo{font-weight:800;display:flex;align-items:center;gap:8px;font-size:1rem}
+  .logo-mark{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+  .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+  h2{font-size:1.15rem;margin:0 0 16px;letter-spacing:-.01em}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin:20px 0}
+  form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){form .row{grid-template-columns:1fr}}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.86rem;font-weight:600;margin-bottom:6px}
+  .field label .req{color:var(--danger)}
+  input,select,textarea{width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:.94rem;outline:none;transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+  textarea{min-height:70px;resize:vertical}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .2s,border-color .2s,color .2s;text-decoration:none}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 22px -12px var(--accent)}
+  .btn.primary:hover{transform:translateY(-1px)}
+  .btn.primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .btn.ghost{background:var(--card);color:var(--fg);border-color:var(--border)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.danger{background:transparent;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--border))}
+  .btn.danger:hover{background:color-mix(in srgb,var(--danger) 10%,transparent)}
+  .btn.small{padding:6px 12px;font-size:.82rem}
+  .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .history-box{margin-top:4px;border:1px dashed var(--border);border-radius:10px;padding:12px}
+  .history-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:8px}
+  @media(max-width:820px){.history-row{grid-template-columns:1fr 1fr}}
+  .history-row input{font-size:.84rem;padding:7px 10px}
+  .list-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+  .list-item:last-child{border-bottom:none}
+  .li-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--accent) 16%,transparent);flex-shrink:0}
+  .li-main{flex:1;min-width:0}
+  .li-main h3{margin:0;font-size:.96rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .li-main .pkg{font-size:.78rem;color:var(--muted);font-family:monospace;word-break:break-all}
+  .li-meta{font-size:.8rem;color:var(--muted);margin-top:2px;word-break:break-all}
+  .li-actions{display:flex;gap:6px;flex-shrink:0}
+  .fmt-tag{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .fmt-tag.apk{background:color-mix(in srgb,#10b981 16%,transparent);color:#10b981}
+  .fmt-tag.exe{background:color-mix(in srgb,#0ea5e9 16%,transparent);color:#0ea5e9}
+  .empty{text-align:center;color:var(--muted);padding:30px 0;font-size:.92rem}
+  .hint{font-size:.8rem;color:var(--muted);margin:8px 0 0;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:11px 20px;border-radius:11px;background:var(--fg);color:var(--bg);font-size:.88rem;font-weight:600;box-shadow:0 14px 32px -12px rgba(0,0,0,.5);transition:opacity .25s,transform .25s;z-index:99;max-width:calc(100vw - 40px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .lock{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 30% 20%, color-mix(in srgb,var(--accent) 18%,transparent), transparent 60%),radial-gradient(circle at 80% 80%, color-mix(in srgb,var(--accent-2) 18%,transparent), transparent 60%),var(--bg)}
+  .lock[hidden]{display:none}
+  .lock-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 30px;width:min(380px,100%);box-shadow:var(--shadow);text-align:center}
+  .lock-icon{font-size:2.6rem;margin-bottom:6px;line-height:1}
+  .lock-card h2{margin:0 0 6px;font-size:1.18rem;letter-spacing:-.01em}
+  .lock-sub{margin:0 0 22px;font-size:.86rem;color:var(--muted)}
+  .lock-card input{margin-bottom:12px;text-align:center;font-size:1.02rem;letter-spacing:.08em;padding:12px 14px}
+  .lock-card .btn{width:100%;padding:12px;font-size:.94rem}
+  .lock-err{min-height:1.4em;margin:10px 0 0;font-size:.85rem;color:var(--danger);font-weight:600}
+  .lock-tip{margin:16px 0 0;font-size:.76rem;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="lock" id="lock">
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h2>后台管理登录</h2>
+    <p class="lock-sub">输入管理密码以继续</p>
+    <form id="lockForm" autocomplete="off">
+      <input type="password" id="lockPwd" placeholder="请输入密码" autocomplete="current-password" />
+      <button type="submit" class="btn primary">解锁</button>
+    </form>
+    <p class="lock-err" id="lockErr"></p>
+    <p class="lock-tip">本页面仅供站点管理员使用。<br>默认密码：admin888</p>
+  </div>
+</div>
+
+<header>
+  <div class="container head">
+    <div class="logo"><span class="logo-mark"></span>Nova 后台</div>
+    <div class="head-actions">
+      <button class="btn ghost small" id="changePwdBtn" title="修改管理密码">🔑</button>
+      <button class="btn ghost small" id="themeBtn">🌙</button>
+      <a class="btn ghost small" href="index.html" target="_blank">查看前台 →</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="panel">
+    <h2 id="formTitle">添加软件</h2>
+    <form id="appForm" autocomplete="off">
+      <input type="hidden" id="editId" />
+      <div class="row">
+        <div class="field"><label>软件名 <span class="req">*</span></label><input id="fName" required placeholder="如：Nova 工具箱" /></div>
+        <div class="field"><label>标识 / 包名 <span class="req">*</span></label><input id="fPackage" required placeholder="如：com.nova.toolbox" /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>版本号 <span class="req">*</span></label><input id="fVersion" required placeholder="如：v3.4.1" /></div>
+        <div class="field"><label>文件大小 <span class="req">*</span></label><input id="fSize" required placeholder="如：48.6 MB" /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>系统要求 <span class="req">*</span></label><input id="fMinAndroid" required placeholder="如：Android 8.0+" /></div>
+        <div class="field"><label>分类 <span class="req">*</span></label>
+          <select id="fCategory">
+            <option value="app">应用</option>
+            <option value="tool">工具</option>
+            <option value="game">游戏</option>
+            <option value="system">系统</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>下载链接 <span class="req">*</span></label><input id="fUrl" required placeholder="https://..." /></div>
+        <div class="field">
+          <label>文件名 <span class="req">*</span></label>
+          <input id="fFile" required placeholder="如：tool-box-3.4.1.apk" />
+          <p class="hint" id="fmtHint">按扩展名自动识别：.apk → APK，.exe → EXE</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>发布日期 <span class="req">*</span></label><input id="fDate" type="date" required /></div>
+        <div class="field"><label>下载次数</label><input id="fDownloads" type="number" min="0" value="0" /></div>
+      </div>
+      <div class="field"><label>一句话简介</label><textarea id="fDesc" placeholder="简单介绍这个软件…"></textarea></div>
+
+      <div class="field">
+        <label>历史版本（可选）</label>
+        <div class="history-box">
+          <div id="historyRows"></div>
+          <button type="button" class="btn ghost small" id="addHistory">+ 添加历史版本</button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="submitBtn">保存到数据库</button>
+        <button type="button" class="btn ghost" id="cancelEdit" hidden>取消编辑</button>
+        <button type="button" class="btn ghost" id="resetForm">清空表单</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>已上线的软件（<span id="count">0</span>）</h2>
+    <div id="list"><div class="empty">加载中...</div></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://mavbpvepylnojkajdgfi.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_bESdbMz9BDJT9wjM_bw0kw_s3ViaeGq';
+const API_HEADERS = {
+  'apikey': SUPABASE_KEY,
+  'Authorization': 'Bearer ' + SUPABASE_KEY,
+  'Content-Type': 'application/json',
+  'Prefer': 'return=minimal'
+};
+
+const PWD_B64 = 'YWRtaW44ODg='; // admin888
+function fromB64(b64){ return new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))); }
+function toB64(str){ return btoa(String.fromCharCode(...new TextEncoder().encode(str))); }
+
+const lock = document.getElementById('lock');
+const lockForm = document.getElementById('lockForm');
+const lockPwd = document.getElementById('lockPwd');
+const lockErr = document.getElementById('lockErr');
+let apps = [];
+
+function toast(msg){
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function detectExt(fileName){ return /\.exe$/i.test(fileName) ? 'exe' : 'apk'; }
+
+function historyRowHTML(h){
+  h = h || {};
+  return `<div class="history-row">
+    <input placeholder="版本 v1.0.0" data-k="version" value="${esc(h.version)}" />
+    <input placeholder="文件名 xxx.apk/.exe" data-k="file" value="${esc(h.file)}" />
+    <input placeholder="下载链接" data-k="url" value="${esc(h.url)}" />
+    <input placeholder="大小 12 MB" data-k="size" value="${esc(h.size)}" />
+    <input type="date" data-k="date" value="${esc(h.date)}" />
+    <button type="button" class="btn danger small rm-history">删</button>
+  </div>`;
+}
+function addHistoryRow(h){
+  const box = document.getElementById('historyRows');
+  const wrap = document.createElement('div'); wrap.innerHTML = historyRowHTML(h);
+  const row = wrap.firstElementChild; row.querySelector('.rm-history').addEventListener('click', () => row.remove()); box.appendChild(row);
+}
+function collectHistory(){
+  const out = [];
+  document.querySelectorAll('#historyRows .history-row').forEach(r => {
+    const get = k => r.querySelector(`[data-k="${k}"]`).value.trim();
+    const h = { version: get('version'), file: get('file'), url: get('url'), size: get('size'), date: get('date') };
+    if (h.version && h.url) out.push(h);
+  });
+  return out;
+}
+
+async function loadApps(){
+  const list = document.getElementById('list');
+  list.innerHTML = '<div class="empty">加载中...</div>';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/apps?select=*&order=created_at.desc`, {
+      headers: API_HEADERS
+    });
+    if (!res.ok) throw new Error('网络请求失败');
+    apps = await res.json();
+    renderList();
+  } catch (err) {
+    list.innerHTML = '<div class="empty" style="color:red">加载失败，请检查网络</div>';
+    toast('加载数据失败');
+  }
+}
+
+function renderList(){
+  const list = document.getElementById('list');
+  document.getElementById('count').textContent = apps.length;
+  if (!apps.length) { list.innerHTML = '<div class="empty">还没有软件，用上面的表单添加第一个吧。</div>'; return; }
+  list.innerHTML = apps.map(a => {
+    const ext = (a.ext || detectExt(a.file || '')).toLowerCase();
+    const icon = ext === 'exe' ? '💻' : '📦';
+    return `
+    <div class="list-item">
+      <div class="li-icon">${icon}</div>
+      <div class="li-main">
+        <h3>${esc(a.name)} <span class="fmt-tag ${ext}">${ext.toUpperCase()}</span> <span class="pkg">${esc(a.version)}</span></h3>
+        <div class="li-meta">${esc(a.package)} · ${esc(a.size)} · ${esc(a.category)} · ${esc(a.date)}</div>
+      </div>
+      <div class="li-actions">
+        <button class="btn ghost small" data-edit="${a.id}">编辑</button>
+        <button class="btn danger small" data-del="${a.id}">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+const form = document.getElementById('appForm');
+const editIdInput = document.getElementById('editId');
+const submitBtn = document.getElementById('submitBtn');
+const cancelBtn = document.getElementById('cancelEdit');
+const formTitle = document.getElementById('formTitle');
+
+document.getElementById('fFile').addEventListener('input', (e) => {
+  const ext = detectExt(e.target.value.trim());
+  const hint = document.getElementById('fmtHint');
+  hint.textContent = `将保存为：${ext.toUpperCase()} 格式`;
+  hint.style.color = ext === 'exe' ? '#0ea5e9' : '#10b981';
+});
+
+function fillForm(a){
+  document.getElementById('fName').value = a.name || '';
+  document.getElementById('fPackage').value = a.package || '';
+  document.getElementById('fVersion').value = a.version || '';
+  document.getElementById('fSize').value = a.size || '';
+  document.getElementById('fMinAndroid').value = a.minAndroid || '';
+  document.getElementById('fCategory').value = a.category || 'app';
+  document.getElementById('fUrl').value = a.url || '';
+  document.getElementById('fFile').value = a.file || '';
+  document.getElementById('fDate').value = a.date || new Date().toISOString().slice(0,10);
+  document.getElementById('fDownloads').value = a.downloads || 0;
+  document.getElementById('fDesc').value = a.desc || '';
+  document.getElementById('historyRows').innerHTML = '';
+  (a.history || []).forEach(h => addHistoryRow(h));
+  const ext = (a.ext || detectExt(a.file || '')).toLowerCase();
+  const hint = document.getElementById('fmtHint');
+  hint.textContent = `当前格式：${ext.toUpperCase()}`;
+  hint.style.color = ext === 'exe' ? '#0ea5e9' : '#10b981';
+}
+
+function resetForm(){
+  form.reset(); editIdInput.value = ''; document.getElementById('historyRows').innerHTML = '';
+  document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('fDownloads').value = 0; document.getElementById('fCategory').value = 'app';
+  submitBtn.textContent = '保存到数据库'; formTitle.textContent = '添加软件'; cancelBtn.hidden = true;
+  const hint = document.getElementById('fmtHint');
+  hint.textContent = '按扩展名自动识别：.apk → APK，.exe → EXE'; hint.style.color = '';
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fileName = document.getElementById('fFile').value.trim();
+  
+  const data = {
+    name: document.getElementById('fName').value.trim(),
+    package: document.getElementById('fPackage').value.trim(),
+    version: document.getElementById('fVersion').value.trim(),
+    size: document.getElementById('fSize').value.trim(),
+    minAndroid: document.getElementById('fMinAndroid').value.trim(),
+    category: document.getElementById('fCategory').value,
+    url: document.getElementById('fUrl').value.trim(),
+    file: fileName,
+    date: document.getElementById('fDate').value,
+    downloads: Number(document.getElementById('fDownloads').value) || 0,
+    desc: document.getElementById('fDesc').value.trim(),
+    ext: detectExt(fileName),
+    history: collectHistory()
+  };
+  
+  if (!data.name || !data.package || !data.version || !data.size || !data.minAndroid || !data.url || !data.file || !data.date) { 
+    alert('请把带 * 的必填项填完'); 
+    return; 
+  }
+  
+  const editId = editIdInput.value;
+  submitBtn.disabled = true;
+  submitBtn.textContent = '保存中...';
+
+  try {
+    let res;
+    if (editId) {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/apps?id=eq.${editId}`, {
+        method: 'PATCH', headers: API_HEADERS, body: JSON.stringify(data)
+      });
+    } else {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/apps`, {
+        method: 'POST', headers: API_HEADERS, body: JSON.stringify(data)
+      });
+    }
+    
+    // 如果失败，把数据库的原话抓出来
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText);
+    }
+    
+    toast(editId ? '已更新：' + data.name : '已添加：' + data.name);
+    resetForm();
+    loadApps();
+  } catch (err) {
+    console.error(err);
+    // 醒目弹窗报错
+    alert('保存失败！具体原因：\n\n' + err.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = editId ? '更新软件' : '保存到数据库';
+  }
+});
+
+cancelBtn.addEventListener('click', resetForm);
+document.getElementById('resetForm').addEventListener('click', resetForm);
+document.getElementById('addHistory').addEventListener('click', () => addHistoryRow());
+
+document.getElementById('list').addEventListener('click', async (e) => {
+  const editBtn = e.target.closest('[data-edit]');
+  if (editBtn) {
+    const a = apps.find(x => String(x.id) === String(editBtn.dataset.edit));
+    if (!a) return;
+    fillForm(a); editIdInput.value = a.id; submitBtn.textContent = '更新软件';
+    formTitle.textContent = '编辑软件：' + a.name; cancelBtn.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+  }
+  const delBtn = e.target.closest('[data-del]');
+  if (delBtn) {
+    const a = apps.find(x => String(x.id) === String(delBtn.dataset.del));
+    if (!a) return;
+    if (!confirm(`确定从数据库中永久删除「${a.name}」吗？`)) return;
+    
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/apps?id=eq.${a.id}`, {
+        method: 'DELETE', headers: API_HEADERS
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText);
+      }
+      toast('已删除');
+      loadApps();
+    } catch (err) {
+      alert('删除失败！具体原因：\n\n' + err.message);
+    }
+  }
+});
+
+document.getElementById('changePwdBtn').addEventListener('click', () => {
+  const np = prompt('输入新密码（建议 6 位以上）：');
+  if (!np || np.length < 4) { alert('密码太短，请至少 4 位'); return; }
+  const b64 = toB64(np);
+  alert(`新密码编码已生成：\n\nconst PWD_B64 = '${b64}';\n\n请打开 admin.html，把这一行替换掉。`);
+});
+
+const root = document.documentElement; const themeBtn = document.getElementById('themeBtn');
+function setTheme(t){ root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; try { localStorage.setItem('theme', t); } catch(e){} }
+(function initTheme(){ let saved = null; try { saved = localStorage.getItem('theme'); } catch(e){} const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches; setTheme(saved || (sysDark ? 'dark' : 'light')); })();
+themeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+function initAdmin(){ document.getElementById('fDate').value = new Date().toISOString().slice(0,10); loadApps(); }
+function unlockAdmin(){ lock.hidden = true; initAdmin(); }
+
+lockForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (lockPwd.value === fromB64(PWD_B64)) { sessionStorage.setItem('nova_admin_unlocked', '1'); lockErr.textContent = ''; unlockAdmin(); }
+  else { lockErr.textContent = '密码错误，请重试'; lockPwd.value = ''; lockPwd.focus(); }
+});
+
+if (sessionStorage.getItem('nova_admin_unlocked') === '1') { unlockAdmin(); } else { lockPwd.focus(); }
+</script>
+</body>
+</html>

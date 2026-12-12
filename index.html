@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Nova 应用站 · APK / EXE 直装下载</title>
+<style>
+  :root{--bg:#fff;--fg:#0f172a;--muted:#64748b;--card:#f8fafc;--border:#e5e9f0;--accent:#6366f1;--accent-2:#0ea5e9;--shadow:0 12px 32px -14px rgba(15,23,42,.28);--radius:16px;--max:1120px}
+  html[data-theme="dark"]{--bg:#0b1020;--fg:#e6ecf7;--muted:#94a3b8;--card:#121a2f;--border:#1f2a44;--accent:#818cf8;--accent-2:#38bdf8;--shadow:0 12px 32px -14px rgba(0,0,0,.7)}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.7;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s;overflow-x:hidden}
+  .container{max-width:var(--max);margin:0 auto;padding:0 20px}
+  .grad{background:linear-gradient(120deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--border)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:66px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.08rem;color:var(--fg);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+  .logo-mark{width:22px;height:22px;border-radius:7px;flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 4px 14px -4px var(--accent)}
+  .nav-links{display:flex;gap:26px}
+  .nav-links a{position:relative;color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:500;transition:color .2s}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:2px;transition:width .25s}
+  .nav-links a:hover{color:var(--fg)}
+  .nav-links a:hover::after{width:100%}
+  .nav-actions{display:flex;align-items:center;gap:8px}
+  .icon-btn{width:38px;height:38px;border-radius:10px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);display:grid;place-items:center;font-size:15px;transition:border-color .2s,transform .15s}
+  .icon-btn:hover{border-color:var(--accent)}
+  .icon-btn:active{transform:scale(.94)}
+  .burger{display:none;flex-direction:column;gap:4px;cursor:pointer}
+  .burger span{width:16px;height:2px;border-radius:2px;background:var(--fg);transition:transform .25s,opacity .25s}
+  .burger.active span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .burger.active span:nth-child(2){opacity:0}
+  .burger.active span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  .ios-warn{background:#fef3c7;color:#92400e;border-bottom:1px solid #fde68a;padding:10px 0;font-size:.88rem;text-align:center}
+  html[data-theme="dark"] .ios-warn{background:#422006;color:#fcd34d;border-bottom-color:#78350f}
+  .hero{position:relative;overflow:hidden;padding:66px 0 44px;text-align:center}
+  .hero::before{content:"";position:absolute;top:-180px;left:50%;transform:translateX(-50%);width:660px;height:360px;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 26%,transparent),transparent 70%);filter:blur(42px)}
+  .hero h1{position:relative;z-index:1;font-size:clamp(1.9rem,5vw,3.05rem);line-height:1.18;letter-spacing:-.025em;margin:0 0 14px}
+  .hero .lead{position:relative;z-index:1;color:var(--muted);font-size:1.02rem;max-width:54ch;margin:0 auto}
+  .search-box{position:relative;z-index:1;display:flex;align-items:center;gap:12px;max-width:580px;margin:28px auto 0;padding:8px 8px 8px 18px;background:var(--card);border:1px solid var(--border);border-radius:16px;transition:border-color .2s,box-shadow .2s}
+  .search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .search-ico{font-size:1.05rem;opacity:.65;flex-shrink:0}
+  .search-box input{flex:1;min-width:0;border:none;background:transparent;padding:10px 0;font:inherit;font-size:1rem;color:var(--fg);outline:none}
+  .search-box kbd{font-family:inherit;font-size:.78rem;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 7px;background:var(--bg);flex-shrink:0}
+  .hero-stats{position:relative;z-index:1;display:flex;justify-content:center;flex-wrap:wrap;gap:44px;margin-top:34px}
+  .hero-stats b{display:block;font-size:1.45rem;letter-spacing:-.02em}
+  .hero-stats span{font-size:.84rem;color:var(--muted)}
+  .install-guide{margin-bottom:22px;border:1px solid var(--border);border-radius:14px;padding:14px 18px;background:var(--card)}
+  .install-guide summary{cursor:pointer;font-weight:600;font-size:.94rem;list-style:none;display:flex;align-items:center;gap:8px}
+  .install-guide summary::-webkit-details-marker{display:none}
+  .install-guide summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .2s}
+  .install-guide[open] summary::after{transform:rotate(180deg)}
+  .install-guide ol{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:.9rem;line-height:1.95}
+  .install-guide ol b{color:var(--fg)}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:24px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 16px;border-radius:999px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);font:inherit;font-size:.9rem;transition:all .2s}
+  .chip:hover{border-color:var(--accent);color:var(--fg)}
+  .chip.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px var(--accent)}
+  .toolbar-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  #resultCount{font-size:.88rem;color:var(--muted)}
+  select{padding:9px 13px;border-radius:10px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;outline:none;transition:border-color .2s}
+  select:focus{border-color:var(--accent)}
+  .section{padding:16px 0 76px}
+  .file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+  .file-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:transform .25s,box-shadow .25s,border-color .25s}
+  .file-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+  .file-head{display:flex;gap:14px;align-items:flex-start}
+  .file-icon{width:50px;height:50px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+  .file-title{min-width:0;flex:1}
+  .file-title h3{margin:0;font-size:1.04rem;letter-spacing:-.01em;line-height:1.4;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .ver-tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .pkg{margin:4px 0 0;font-size:.78rem;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+  .desc{margin:14px 0 0;font-size:.9rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .file-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 0;font-size:.82rem;color:var(--muted)}
+  .tag{font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:6px;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+  .tag.apk{background:color-mix(in srgb,#10b981 15%,transparent);color:#10b981}
+  .tag.exe{background:color-mix(in srgb,#0ea5e9 15%,transparent);color:#0ea5e9}
+  .file-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:16px;margin-top:16px;border-top:1px solid var(--border)}
+  .dl-count{font-size:.8rem;color:var(--muted)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:.9rem;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .2s,border-color .2s,color .2s,background .2s}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 22px -12px var(--accent)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 28px -14px var(--accent)}
+  .btn.primary:active{transform:scale(.97)}
+  .btn.ghost{background:var(--card);color:var(--fg);border-color:var(--border)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.done{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 10px 22px -12px #10b981;color:#fff}
+  .btn.small{padding:7px 13px;font-size:.82rem;border-radius:9px}
+  .history{margin-top:14px;padding-top:14px;border-top:1px dashed var(--border)}
+  .history[hidden]{display:none}
+  .history h4{margin:0 0 10px;font-size:.84rem;color:var(--muted);font-weight:600}
+  .history ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+  .history li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.83rem;color:var(--muted)}
+  .history li .v{font-weight:700;color:var(--fg);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .history li .mini-dl{margin-left:auto;color:var(--accent);text-decoration:none;font-weight:600;white-space:nowrap}
+  .more-wrap{display:flex;justify-content:center;margin-top:36px}
+  .empty{text-align:center;padding:64px 20px;color:var(--muted)}
+  .empty .empty-ico{font-size:2.6rem;margin-bottom:10px;opacity:.7}
+  footer{border-top:1px solid var(--border);padding:30px 0;font-size:.9rem;color:var(--muted)}
+  .footer-inner{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .footer-inner a{color:var(--muted);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:30px;z-index:99;transform:translate(-50%,24px);opacity:0;pointer-events:none;padding:12px 22px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:.9rem;font-weight:600;box-shadow:0 14px 32px -12px rgba(0,0,0,.5);transition:opacity .28s,transform .28s;max-width:calc(100vw - 40px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
+  .modal[hidden]{display:none}
+  .modal-mask{position:absolute;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .modal-body{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:18px;padding:26px;width:min(370px,100%);box-shadow:var(--shadow);text-align:center;animation:pop .22s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+  .modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--fg);cursor:pointer;font-size:14px;display:grid;place-items:center}
+  .qr-wrap{width:220px;height:220px;margin:0 auto;border-radius:12px;overflow:hidden;background:#fff;display:grid;place-items:center;border:1px solid var(--border)}
+  .qr-wrap img{width:100%;height:100%;display:block}
+  .copy-row{display:flex;gap:8px;margin-top:14px}
+  .copy-row input{flex:1;min-width:0;padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:.78rem;outline:none}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.visible{opacity:1;transform:none}
+  @media (max-width:820px){.burger{display:flex}.nav-links{position:absolute;top:66px;left:0;right:0;flex-direction:column;gap:0;padding:6px 20px 18px;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:var(--shadow);display:none}.nav-links.open{display:flex}.nav-links a{padding:13px 0;border-bottom:1px solid var(--border)}.nav-links a:last-child{border-bottom:none}.nav-links a::after{display:none}}
+  @media (max-width:640px){.hero{padding:40px 0 30px}.hero-stats{gap:20px}.file-grid{grid-template-columns:1fr}.toolbar{flex-direction:column;align-items:stretch}.toolbar-right{justify-content:space-between}.search-box kbd{display:none}.file-foot{flex-direction:column;align-items:flex-start;gap:12px}.actions{width:100%;display:flex;justify-content:space-between;gap:6px}.actions .btn{flex:1;padding:8px 0;font-size:.85rem}.history li{flex-direction:column;align-items:flex-start;gap:4px;padding:8px 0;border-bottom:1px dashed var(--border)}.history li:last-child{border-bottom:none}.history li .mini-dl{margin-left:0;margin-top:4px}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="logo" href="#top"><span class="logo-mark"></span>Nova 应用站</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#files" data-cat="all">全部</a>
+      <a href="#files" data-cat="apk">APK</a>
+      <a href="#files" data-cat="exe">EXE</a>
+      <a href="#files" data-cat="tool">工具</a>
+      <a href="#files" data-cat="game">游戏</a>
+      <a href="#files" data-cat="system">系统</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="切换主题">🌙</button>
+      <button class="icon-btn burger" id="burger" aria-label="打开菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="ios-warn" id="iosWarn" hidden>
+  ⚠️ 检测到你正在使用 iPhone / iPad，APK 无法在 iOS 上安装，EXE 仅限 Windows。请换用对应设备。
+</div>
+
+<main id="top">
+  <section class="hero">
+    <div class="container">
+      <h1>下载<span class="grad">安卓 / Windows 软件</span></h1>
+      <p class="lead">APK 与 EXE 安装包一站获取，无捆绑、无广告。</p>
+      <div class="search-box">
+        <span class="search-ico">🔍</span>
+        <input id="search" type="search" placeholder="搜索软件名、包名或格式…" autocomplete="off" />
+        <kbd>/</kbd>
+      </div>
+      <div class="hero-stats">
+        <div><b id="statFiles">0</b><span>个软件</span></div>
+        <div><b id="statDownloads">0</b><span>累计下载</span></div>
+        <div><b>2</b><span>种格式</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="files">
+    <div class="container">
+      <details class="install-guide">
+        <summary>📱 安卓 APK 安装说明</summary>
+        <ol>
+          <li>点击「下载」按钮，等待 APK 下载完成。</li>
+          <li>进入手机 <b>设置 → 安全 → 允许安装未知来源应用</b>。</li>
+          <li>在通知栏或文件管理器中点击 APK，按提示完成安装。</li>
+        </ol>
+      </details>
+      <details class="install-guide">
+        <summary>💻 Windows EXE 安装说明</summary>
+        <ol>
+          <li>点击「下载」按钮，保存 EXE 文件到本地。</li>
+          <li>双击运行。若提示 <b>「Windows 已保护你的电脑」</b>，点「更多信息」→「仍要运行」。</li>
+          <li>建议自定义路径并取消勾选捆绑软件。</li>
+        </ol>
+      </details>
+
+      <div class="toolbar">
+        <div class="chips" id="chips">
+          <button class="chip active" data-cat="all">全部</button>
+          <button class="chip" data-cat="apk">APK</button>
+          <button class="chip" data-cat="exe">EXE</button>
+          <button class="chip" data-cat="tool">工具</button>
+          <button class="chip" data-cat="game">游戏</button>
+          <button class="chip" data-cat="system">系统</button>
+        </div>
+        <div class="toolbar-right">
+          <span id="resultCount">共 0 个软件</span>
+          <select id="sort" aria-label="排序方式">
+            <option value="newest">最新发布</option>
+            <option value="popular">最多下载</option>
+            <option value="size">体积最小</option>
+            <option value="name">名称排序</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="file-grid" id="fileGrid"></div>
+
+      <div class="empty" id="empty" hidden>
+        <div class="empty-ico">🔍</div>
+        <p>没有找到匹配的软件，换个关键词试试？</p>
+        <button class="btn ghost" id="resetBtn">清除筛选</button>
+      </div>
+
+      <div class="more-wrap">
+        <button class="btn ghost" id="moreBtn">加载更多</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>© 2025 Nova 应用站</span>
+    <span><a href="#top">返回顶部</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="qrModal" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="modal-body">
+    <button class="modal-close" data-close>✕</button>
+    <h3 id="qrName">软件名</h3>
+    <p class="qr-sub" id="qrVer">v1.0.0 · 12.3 MB</p>
+    <div class="qr-wrap" id="qrWrap"><img id="qrImg" alt="下载二维码" /></div>
+    <p class="qr-hint">用手机扫码，直接下载</p>
+    <div class="copy-row">
+      <input id="qrLink" readonly aria-label="下载链接" />
+      <button class="btn ghost small" id="copyBtn">复制</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 原生 Fetch 配置，无需任何外部库
+const SUPABASE_URL = 'https://mavbpvepylnojkajdgfi.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_bESdbMz9BDJT9wjM_bw0kw_s3ViaeGq';
+const API_HEADERS = {
+  'apikey': SUPABASE_KEY,
+  'Authorization': 'Bearer ' + SUPABASE_KEY,
+  'Content-Type': 'application/json',
+  'Prefer': 'return=minimal'
+};
+
+let files = [];
+const PAGE_SIZE = 6;
+const ICON = { apk: '📦', exe: '💻' };
+const FORMAT_NAME = { apk: 'APK', exe: 'EXE' };
+const state = { query: '', category: 'all', sort: 'newest', visible: PAGE_SIZE };
+
+const grid = document.getElementById('fileGrid');
+const emptyBox = document.getElementById('empty');
+const moreBtn = document.getElementById('moreBtn');
+const resultCount = document.getElementById('resultCount');
+const searchInput = document.getElementById('search');
+const chips = document.getElementById('chips');
+const sortSelect = document.getElementById('sort');
+const toastEl = document.getElementById('toast');
+const qrModal = document.getElementById('qrModal');
+
+function fmtNum(n){ return (n || 0).toLocaleString('zh-CN'); }
+function parseSize(str){
+  const m = String(str || '').match(/([\d.]+)\s*(B|KB|MB|GB)/i);
+  if (!m) return 0;
+  const mul = { B:1, KB:1024, MB:1048576, GB:1073741824 };
+  return parseFloat(m[1]) * mul[m[2].toUpperCase()];
+}
+function isIOS(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+}
+function debounce(fn, delay){
+  let timer = null; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); };
+}
+
+function getFiltered(){
+  const q = state.query.trim().toLowerCase();
+  const cat = state.category;
+  let list = files.filter(f => {
+    if (cat !== 'all') {
+      if ((cat === 'apk' || cat === 'exe') && f.ext !== cat) return false;
+      if (cat !== 'apk' && cat !== 'exe' && f.category !== cat) return false;
+    }
+    if (!q) return true;
+    const hay = `${f.name} ${f.package} ${f.desc} ${f.version} ${f.file} ${f.ext}`.toLowerCase();
+    return hay.includes(q);
+  });
+  switch (state.sort){
+    case 'popular': list.sort((a,b) => (b.downloads || 0) - (a.downloads || 0)); break;
+    case 'size': list.sort((a,b) => parseSize(a.size) - parseSize(b.size)); break;
+    case 'name': list.sort((a,b) => (a.name||'').localeCompare(b.name||'', 'zh-CN')); break;
+    default: list.sort((a,b) => b.ts - a.ts);
+  }
+  return list;
+}
+
+function historyHTML(f){
+  const hist = f.history || [];
+  if (hist.length === 0) return '';
+  const items = hist.map(h => `
+    <li>
+      <span class="v">${h.version}</span>
+      <span>${h.size}</span>
+      <span>${h.date}</span>
+      <a class="mini-dl" href="${h.url}" download="${h.file}" data-id="${f.id}" data-ver="${h.version}">下载</a>
+    </li>`).join('');
+  return `<div class="history" hidden><h4>历史版本</h4><ul>${items}</ul></div>`;
+}
+
+function cardHTML(f){
+  const ext = (f.ext || 'apk').toLowerCase();
+  const hasHistory = f.history && f.history.length > 0;
+  const fmtName = FORMAT_NAME[ext] || ext.toUpperCase();
+  return `
+  <article class="file-card reveal" data-id="${f.id}">
+    <div class="file-head">
+      <div class="file-icon">${ICON[ext] || '📦'}</div>
+      <div class="file-title">
+        <h3>${f.name}<span class="ver-tag">${f.version}</span></h3>
+        <p class="pkg">${f.package}</p>
+      </div>
+    </div>
+    <p class="desc">${f.desc}</p>
+    <div class="file-meta">
+      <span class="tag ${ext}">${fmtName}</span>
+      <span>${f.size}</span>
+      <span>${f.minAndroid}</span>
+      <span>${f.date}</span>
+    </div>
+    <div class="file-foot">
+      <span class="dl-count" data-id="${f.id}">${fmtNum(f.downloads)} 次下载</span>
+      <div class="actions">
+        <button class="btn ghost small qr-btn" data-id="${f.id}">二维码</button>
+        ${hasHistory ? `<button class="btn ghost small hist-btn" data-id="${f.id}">历史版本</button>` : ''}
+        <button class="btn primary dl-btn" data-id="${f.id}" data-file="${f.file}">下载</button>
+      </div>
+    </div>
+    ${historyHTML(f)}
+  </article>`;
+}
+
+function render(){
+  const list = getFiltered();
+  const shown = list.slice(0, state.visible);
+  grid.innerHTML = shown.map(cardHTML).join('');
+  const isEmpty = list.length === 0;
+  emptyBox.hidden = !isEmpty;
+  grid.style.display = isEmpty ? 'none' : '';
+  moreBtn.parentElement.style.display = list.length > state.visible ? '' : 'none';
+  resultCount.textContent = `共 ${list.length} 个软件`;
+  chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === state.category));
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.reveal').forEach((el, i) => {
+      el.style.transitionDelay = `${Math.min(i, 5) * 60}ms`;
+      el.classList.add('visible');
+    });
+  });
+}
+
+function triggerDownload(url, fileName){
+  const a = document.createElement('a'); a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+async function downloadFile(id, version, btn){
+  const app = files.find(f => f.id === id);
+  if (!app) return;
+  let url = app.url, fileName = app.file, label = `${app.name} ${app.version}`;
+  if (version){
+    const h = (app.history || []).find(x => x.version === version);
+    if (!h) return;
+    url = h.url; fileName = h.file; label = `${app.name} ${h.version}`;
+  }
+  triggerDownload(url, fileName);
+  if (isIOS()) {
+    toast((app.ext === 'apk' ? 'APK 无法在 iOS 安装' : 'EXE 仅限 Windows 安装'));
+  }
+  if (!version){
+    app.downloads = (app.downloads || 0) + 1;
+    const countEl = grid.querySelector(`.dl-count[data-id="${id}"]`);
+    if (countEl) countEl.textContent = `${fmtNum(app.downloads)} 次下载`;
+    updateStats();
+    // 用原生 fetch 更新下载次数
+    fetch(`${SUPABASE_URL}/rest/v1/apps?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: API_HEADERS,
+      body: JSON.stringify({ downloads: app.downloads })
+    }).catch(e => console.log('更新下载次数失败', e));
+  }
+  if (btn){
+    const original = btn.textContent;
+    btn.textContent = '✓ 已开始'; btn.classList.add('done'); btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = original; btn.classList.remove('done'); btn.disabled = false;
+    }, 1600);
+  }
+  toast(`开始下载：${label}`);
+}
+
+function openQR(id){
+  const app = files.find(f => f.id === id);
+  if (!app) return;
+  const absUrl = new URL(app.url, location.href).href;
+  const ext = (app.ext || 'apk').toUpperCase();
+  document.getElementById('qrName').textContent = app.name;
+  document.getElementById('qrVer').textContent = `${ext} · ${app.version} · ${app.size} · ${app.minAndroid}`;
+  document.getElementById('qrLink').value = absUrl;
+  const wrap = document.getElementById('qrWrap');
+  wrap.innerHTML = '<img id="qrImg" alt="下载二维码" />';
+  const img = wrap.querySelector('img');
+  img.onerror = () => { wrap.innerHTML = '<div class="qr-fail">二维码加载失败</div>'; };
+  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=' + encodeURIComponent(absUrl);
+  qrModal.hidden = false; document.body.style.overflow = 'hidden';
+}
+function closeQR(){ qrModal.hidden = true; document.body.style.overflow = ''; }
+async function copyLink(){
+  const input = document.getElementById('qrLink');
+  try {
+    await navigator.clipboard.writeText(input.value); toast('链接已复制');
+  } catch (e) {
+    input.select(); document.execCommand('copy'); toast('链接已复制');
+  }
+}
+
+function updateStats(){
+  const total = files.reduce((sum, f) => sum + (f.downloads || 0), 0);
+  document.getElementById('statFiles').textContent = files.length;
+  document.getElementById('statDownloads').textContent = total >= 10000 ? (total / 10000).toFixed(1) + 'w' : fmtNum(total);
+}
+
+grid.addEventListener('click', (e) => {
+  const dlBtn = e.target.closest('.dl-btn');
+  if (dlBtn) { downloadFile(Number(dlBtn.dataset.id), null, dlBtn); return; }
+  const qrBtn = e.target.closest('.qr-btn');
+  if (qrBtn) { openQR(Number(qrBtn.dataset.id)); return; }
+  const histBtn = e.target.closest('.hist-btn');
+  if (histBtn) {
+    const card = histBtn.closest('.file-card');
+    const box = card.querySelector('.history');
+    if (!box) return;
+    const open = box.hidden;
+    box.hidden = !open;
+    histBtn.textContent = open ? '收起版本' : '历史版本';
+    return;
+  }
+  const miniDl = e.target.closest('.mini-dl');
+  if (miniDl) {
+    e.preventDefault();
+    downloadFile(Number(miniDl.dataset.id), miniDl.dataset.ver, null);
+  }
+});
+
+searchInput.addEventListener('input', debounce(() => {
+  state.query = searchInput.value; state.visible = PAGE_SIZE; render();
+}, 180));
+
+chips.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  state.category = chip.dataset.cat; state.visible = PAGE_SIZE; render();
+});
+
+document.getElementById('navLinks').addEventListener('click', (e) => {
+  const link = e.target.closest('a[data-cat]');
+  if (!link) return;
+  state.category = link.dataset.cat; state.visible = PAGE_SIZE; render();
+  document.getElementById('navLinks').classList.remove('open');
+  document.getElementById('burger').classList.remove('active');
+});
+
+sortSelect.addEventListener('change', () => {
+  state.sort = sortSelect.value; render();
+});
+
+moreBtn.addEventListener('click', () => {
+  state.visible += PAGE_SIZE; render();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state.query = ''; state.category = 'all'; state.sort = 'newest'; state.visible = PAGE_SIZE;
+  searchInput.value = ''; sortSelect.value = 'newest'; render();
+});
+
+qrModal.addEventListener('click', (e) => { if (e.target.hasAttribute('data-close')) closeQR(); });
+document.getElementById('copyBtn').addEventListener('click', copyLink);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!qrModal.hidden) { closeQR(); return; }
+    if (document.activeElement === searchInput) searchInput.blur();
+  }
+  if (e.key === '/' && document.activeElement !== searchInput && qrModal.hidden) {
+    e.preventDefault(); searchInput.focus();
+  }
+});
+
+const root = document.documentElement; const themeBtn = document.getElementById('themeBtn');
+function setTheme(theme){
+  root.dataset.theme = theme; themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  try { localStorage.setItem('theme', theme); } catch(e){}
+}
+(function initTheme(){
+  let saved = null; try { saved = localStorage.getItem('theme'); } catch(e){}
+  const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  setTheme(saved || (sysDark ? 'dark' : 'light'));
+})();
+themeBtn.addEventListener('click', () => { setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'); });
+
+const burger = document.getElementById('burger');
+burger.addEventListener('click', () => {
+  const navLinks = document.getElementById('navLinks');
+  const open = navLinks.classList.toggle('open');
+  burger.classList.toggle('active', open);
+});
+
+if (isIOS()) { document.getElementById('iosWarn').hidden = false; }
+
+async function loadData(){
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/apps?select=*&order=created_at.desc`, {
+      headers: API_HEADERS
+    });
+    if (!res.ok) throw new Error('网络请求失败');
+    const data = await res.json();
+    
+    files = data || [];
+    files.forEach(f => {
+      f.id = Number(f.id);
+      if (!f.ext) f.ext = /\.exe$/i.test(f.file || '') ? 'exe' : 'apk';
+      if (!Array.isArray(f.history)) {
+        f.history = f.history && Object.keys(f.history).length > 0 ? (Array.isArray(f.history) ? f.history : []) : [];
+      }
+      f.ts = new Date(f.date || f.created_at || '1970-01-01').getTime();
+    });
+    updateStats();
+    render();
+  } catch (err) {
+    console.error('加载数据失败:', err);
+    toast('加载数据失败，请检查网络');
+  }
+}
+loadData();
+</script>
+</body>
+</html>
