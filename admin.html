@@ -167,8 +167,7 @@ const API_HEADERS = {
   'Prefer': 'return=minimal'
 };
 
-const PWD_B64 = 'THljNzg5QDQ1Nkx5Yw=='
-THljNzg5QDQ1Nkx5Yw=='; // admin888
+const PWD_B64 = 'THljNzg5QDQ1Nkx5Yw=='; // 新密码
 function fromB64(b64){ return new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))); }
 function toB64(str){ return btoa(String.fromCharCode(...new TextEncoder().encode(str))); }
 
