@@ -1,39 +1,39 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">html lang="zh-CN" data-theme="light">html 朗="zh-CN" 数据主题="light">
-<头>
-<元 字符码="UTF-8" />
-<元 姓名="viewport""robots"内容="宽度=设备宽度，初始尺度=1" />
-<标题>诺瓦（Nova）应用站·后台管理</标题>
-<元 姓名="机器人" 内容="noindex, nofollow" />
-<风格>
-  :根{——bg:#fff;——fg:#0f172a;-哑巴:#64748b;--卡片:#f8fafc;- 边界:#e5e9f0;口音:#6366f1;--口音-2:#0ea5e9;--危险:#ef4444;-好的:#10b981;-影子:0 12px 32px -14px rgba(15,23,42,.28);--半径:16px;--最大值:960px}
-  html[数据主题="黑暗"]{——bg:#0b1020;——fg:#e6ecf7;-哑巴:#94a3b8;--卡片:#121a2f;- 边界:#1f2a44;口音:#818cf8;--口音-2:#38bdf8;--危险:#f87171;-好的:#34d399;-影子:0 12px 32px -14px rgba(0,0,0,.7)}
-  *{盒子尺寸:边框框}
-  html,身体{利润:0}
-  身体{字体系列:system-ui,-苹果系统,“跟随UI”,“平芳足球俱乐部”,“微软雅黑”,无衬线;背景:变容体(——bg);颜色:变容体(——fg);线高:1.7;过渡:背景 .3的,颜色 .3的;-webkit-字体平滑:抗锯齿化}
-  .容器{最大宽度:变容体(--最大值);利润:0 auto;填料:0 20px}
-  页眉{位置:粘的;顶端:0;z指数:10;背景:颜色混合(in srgb,变容体(——bg) 85%,透明的);-webkit背景过滤器:模糊(12px);背景过滤器:模糊(12px);边缘底部:1px solid 变容体(- 边界)}
-  .头{显示:弯曲;对齐项目:中心;证明内容:空间-之间;高度:60px;差距:12px}
-  .标志{字体重量:800;显示:弯曲;对齐项目:中心;差距:8px;字体大小:1rem}
-  .标志标记{宽度:20px;高度:20px;圆角:6px;背景:线性梯度(135度,变容体(口音),变容体(--口音-2))}
-  .头部动作{显示:弯曲;差距:8px;柔性包装:包装}
-  h2{字体大小:1.15rem;利润:0 0 16px;字母间距:-.01全身长的}
-  .面板{背景:变容体(--卡片);边境:1px solid 变容体(- 边界);圆角:变容体(--半径);填料:22px;利润:20px 0}
-  形式 .行{显示:网格;网格模板列:1fr 1fr;差距:14px}
-  @媒体(最大宽度:640px){形式 .行{网格模板列:1fr}}
-  .领域{利润-底部:14px}
-  .领域 标签{显示:块;字体大小:.86rem;字体重量:600;利润-底部:6px}
-  .领域 标签 .请求{颜色:变容体(--危险)}
-  输入,选择,文本{宽度:100%;填料:10px 13px;圆角:10px;边境:1px solid 变容体(- 边界);背景:变容体(——bg);颜色:变容体(——fg);字体:继承;字体大小:.94rem;概述:没有人;过渡:边框颜色 .2的,框影 .2的}
-  输入:集中,选择:集中,文本:集中{边框颜色:变容体(口音);框影:0 0 0 3px 颜色混合(in srgb,变容体(--accent) 18%,transparent)}
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nova 应用站 · 后台管理</title>
+<meta name="robots" content="noindex, nofollow" />
+<style>
+  :root{--bg:#fff;--fg:#0f172a;--muted:#64748b;--card:#f8fafc;--border:#e5e9f0;--accent:#6366f1;--accent-2:#0ea5e9;--danger:#ef4444;--ok:#10b981;--shadow:0 12px 32px -14px rgba(15,23,42,.28);--radius:16px;--max:960px}
+  html[data-theme="dark"]{--bg:#0b1020;--fg:#e6ecf7;--muted:#94a3b8;--card:#121a2f;--border:#1f2a44;--accent:#818cf8;--accent-2:#38bdf8;--danger:#f87171;--ok:#34d399;--shadow:0 12px 32px -14px rgba(0,0,0,.7)}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.7;transition:background .3s,color .3s;-webkit-font-smoothing:antialiased}
+  .container{max-width:var(--max);margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .head{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+  .logo{font-weight:800;display:flex;align-items:center;gap:8px;font-size:1rem}
+  .logo-mark{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+  .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+  h2{font-size:1.15rem;margin:0 0 16px;letter-spacing:-.01em}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin:20px 0}
+  form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){form .row{grid-template-columns:1fr}}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.86rem;font-weight:600;margin-bottom:6px}
+  .field label .req{color:var(--danger)}
+  input,select,textarea{width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:.94rem;outline:none;transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
   textarea{min-height:70px;resize:vertical}
-  .btn.danger{background:transparent;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--border))}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .2s,border-color .2s,color .2s;text-decoration:none}
   .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 22px -12px var(--accent)}
   .btn.primary:hover{transform:translateY(-1px)}
-.btn.primary:禁用{不透明度:.6；游标:不允许；转换:无}
-.btn.ghost{背景:var（--卡片）；颜色:var（ --fg）；边框颜色:var （--边框）}
-.btn.ghost:hover{边框颜色:var（--accent）；color:var（---accent）}
-.btn.danger{背景:透明；颜色:var（--danger）；边框颜色:color-mix（在sRGB中，var（-）danger） 40%，var（——边框））}
+  .btn.primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .btn.ghost{background:var(--card);color:var(--fg);border-color:var(--border)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.danger{background:transparent;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--border))}
   .btn.danger:hover{background:color-mix(in srgb,var(--danger) 10%,transparent)}
   .btn.small{padding:6px 12px;font-size:.82rem}
   .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -80,7 +80,7 @@
       <button type="submit" class="btn primary">解锁</button>
     </form>
     <p class="lock-err" id="lockErr"></p>
-    <p class="lock-tip">本页面仅供站点管理员使用。<br>默认密码：admin888</p>
+    <p class="lock-tip">本页面仅供站点管理员使用。<br>密码已修改</p>
   </div>
 </div>
 
@@ -167,7 +167,8 @@ const API_HEADERS = {
   'Prefer': 'return=minimal'
 };
 
-const PWD_B64 = 'THljNzg5QDQ1Nkx5Yw=='; // 新密码
+// ⚠️ 这里已经替换为你刚刚生成的新密码编码 (Lyc789@456Lyc)
+const PWD_B64 = 'THljNzg5QDQ1Nkx5Yw=='; 
 function fromB64(b64){ return new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))); }
 function toB64(str){ return btoa(String.fromCharCode(...new TextEncoder().encode(str))); }
 
@@ -331,7 +332,6 @@ form.addEventListener('submit', async (e) => {
       });
     }
     
-    // 如果失败，把数据库的原话抓出来
     if (!res.ok) {
       const errText = await res.text();
       throw new Error(errText);
@@ -342,7 +342,6 @@ form.addEventListener('submit', async (e) => {
     loadApps();
   } catch (err) {
     console.error(err);
-    // 醒目弹窗报错
     alert('保存失败！具体原因：\n\n' + err.message);
   } finally {
     submitBtn.disabled = false;
