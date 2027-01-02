@@ -58,6 +58,7 @@
   .hint{font-size:.8rem;color:var(--muted);margin:8px 0 0;line-height:1.6}
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:11px 20px;border-radius:11px;background:var(--fg);color:var(--bg);font-size:.88rem;font-weight:600;box-shadow:0 14px 32px -12px rgba(0,0,0,.5);transition:opacity .25s,transform .25s;z-index:99;max-width:calc(100vw - 40px);text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
   .lock{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 30% 20%, color-mix(in srgb,var(--accent) 18%,transparent), transparent 60%),radial-gradient(circle at 80% 80%, color-mix(in srgb,var(--accent-2) 18%,transparent), transparent 60%),var(--bg)}
   .lock[hidden]{display:none}
   .lock-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 30px;width:min(380px,100%);box-shadow:var(--shadow);text-align:center}
@@ -68,6 +69,14 @@
   .lock-card .btn{width:100%;padding:12px;font-size:.94rem}
   .lock-err{min-height:1.4em;margin:10px 0 0;font-size:.85rem;color:var(--danger);font-weight:600}
   .lock-tip{margin:16px 0 0;font-size:.76rem;color:var(--muted);line-height:1.6}
+
+  .modal{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px}
+  .modal[hidden]{display:none}
+  .modal-mask{position:absolute;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .modal-body{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:18px;padding:24px;width:min(370px,100%);box-shadow:var(--shadow);animation:pop .2s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+  .modal-body h3{margin:0 0 6px;font-size:1.05rem;text-align:center}
+  .modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--fg);cursor:pointer;font-size:14px;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -82,7 +91,7 @@
       <button type="submit" class="btn primary">解锁</button>
     </form>
     <p class="lock-err" id="lockErr"></p>
-    <p class="lock-tip">本页面仅供站点管理员使用。<br>已修改默认密码</p>
+    <p class="lock-tip">本页面仅供站点管理员使用。<br>已启用自动密码管理</p>
   </div>
 </div>
 
@@ -159,6 +168,25 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="modal" id="pwdModal" hidden>
+  <div class="modal-mask" data-close-pwd></div>
+  <div class="modal-body">
+    <button class="modal-close" data-close-pwd>✕</button>
+    <h3>修改后台密码</h3>
+    <p class="hint" style="text-align:center;margin:0 0 16px">保存后自动生效，无需再改代码或重新上传。</p>
+    <div class="field">
+      <label>新密码</label>
+      <input type="password" id="newPwd1" placeholder="至少 4 位" autocomplete="new-password" />
+    </div>
+    <div class="field">
+      <label>确认新密码</label>
+      <input type="password" id="newPwd2" placeholder="再输入一次" autocomplete="new-password" />
+    </div>
+    <p class="lock-err" id="pwdModalErr"></p>
+    <button class="btn primary" id="savePwdBtn" style="width:100%">保存并立即生效</button>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://mavbpvepylnojkajdgfi.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_bESdbMz9BDJT9wjM_bw0kw_s3ViaeGq';
@@ -169,8 +197,10 @@ const API_HEADERS = {
   'Prefer': 'return=minimal'
 };
 
-// 你的新密码：Lyc789@456Lyc
-const PWD_B64 = 'THljNzg5QDQ1Nkx5Yw==';
+// 初始默认密码（Lyc789@456Lyc），仅在云端 settings 和本地缓存都没有时使用
+const FALLBACK_PWD_B64 = 'THljNzg5QDQ1Nkx5Yw==';
+let currentPwdB64 = FALLBACK_PWD_B64;
+
 function fromB64(b64){ return new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))); }
 function toB64(str){ return btoa(String.fromCharCode(...new TextEncoder().encode(str))); }
 
@@ -178,11 +208,13 @@ const lock = document.getElementById('lock');
 const lockForm = document.getElementById('lockForm');
 const lockPwd = document.getElementById('lockPwd');
 const lockErr = document.getElementById('lockErr');
+const pwdModal = document.getElementById('pwdModal');
+const pwdModalErr = document.getElementById('pwdModalErr');
 let apps = [];
 
 function toast(msg){
   const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
-  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2400);
 }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function detectExt(fileName){
@@ -193,6 +225,84 @@ function detectExt(fileName){
   return 'apk';
 }
 
+/* ============ 自动加载/保存密码 ============ */
+async function loadPwd(){
+  // 1. 先看本地缓存
+  try {
+    const local = localStorage.getItem('nova_pwd_b64');
+    if (local) currentPwdB64 = local;
+  } catch(e){}
+
+  // 2. 优先从 Supabase settings 表拉取
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/settings?key=eq.admin_pwd&select=value`, {
+      headers: API_HEADERS
+    });
+    if (res.ok) {
+      const rows = await res.json();
+      if (rows && rows.length && rows[0].value) {
+        currentPwdB64 = rows[0].value;
+        try { localStorage.setItem('nova_pwd_b64', currentPwdB64); } catch(e){}
+      }
+    }
+  } catch(e) {}
+}
+
+async function savePwdAuto(newB64){
+  // 1. 先立即存本地，保证当前浏览器马上生效
+  currentPwdB64 = newB64;
+  try { localStorage.setItem('nova_pwd_b64', newB64); } catch(e){}
+
+  // 2. 尝试同步到 Supabase settings
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/settings`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({ key: 'admin_pwd', value: newB64 })
+    });
+    return res.ok;
+  } catch(e) {
+    return false;
+  }
+}
+
+/* ============ 密码弹窗 ============ */
+document.getElementById('changePwdBtn').addEventListener('click', () => {
+  document.getElementById('newPwd1').value = '';
+  document.getElementById('newPwd2').value = '';
+  pwdModalErr.textContent = '';
+  pwdModal.hidden = false;
+});
+pwdModal.addEventListener('click', (e) => {
+  if (e.target.hasAttribute('data-close-pwd')) pwdModal.hidden = true;
+});
+document.getElementById('savePwdBtn').addEventListener('click', async () => {
+  const p1 = document.getElementById('newPwd1').value;
+  const p2 = document.getElementById('newPwd2').value;
+  pwdModalErr.textContent = '';
+
+  if (!p1 || p1.length < 4) { pwdModalErr.textContent = '新密码至少 4 位'; return; }
+  if (p1 !== p2) { pwdModalErr.textContent = '两次输入的密码不一致'; return; }
+
+  const btn = document.getElementById('savePwdBtn');
+  btn.disabled = true; btn.textContent = '保存中...';
+  const okCloud = await savePwdAuto(toB64(p1));
+  btn.disabled = false; btn.textContent = '保存并立即生效';
+
+  if (okCloud) {
+    toast('密码已更新并同步到云端，所有设备立即生效');
+  } else {
+    toast('密码已在本机生效；跨设备同步需在 Supabase 建 settings 表');
+  }
+  pwdModal.hidden = true;
+});
+
+/* ============ 应用列表与管理 ============ */
 function historyRowHTML(h){
   h = h || {};
   return `<div class="history-row">
@@ -394,13 +504,6 @@ document.getElementById('list').addEventListener('click', async (e) => {
   }
 });
 
-document.getElementById('changePwdBtn').addEventListener('click', () => {
-  const np = prompt('输入新密码（建议 6 位以上）：');
-  if (!np || np.length < 4) { alert('密码太短，请至少 4 位'); return; }
-  const b64 = toB64(np);
-  alert(`新密码编码已生成：\n\nconst PWD_B64 = '${b64}';\n\n请打开 admin.html，把这一行替换掉。`);
-});
-
 const root = document.documentElement; const themeBtn = document.getElementById('themeBtn');
 function setTheme(t){ root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; try { localStorage.setItem('theme', t); } catch(e){} }
 (function initTheme(){ let saved = null; try { saved = localStorage.getItem('theme'); } catch(e){} const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches; setTheme(saved || (sysDark ? 'dark' : 'light')); })();
@@ -411,11 +514,25 @@ function unlockAdmin(){ lock.hidden = true; initAdmin(); }
 
 lockForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (lockPwd.value === fromB64(PWD_B64)) { sessionStorage.setItem('nova_admin_unlocked', '1'); lockErr.textContent = ''; unlockAdmin(); }
-  else { lockErr.textContent = '密码错误，请重试'; lockPwd.value = ''; lockPwd.focus(); }
+  if (lockPwd.value === fromB64(currentPwdB64)) {
+    sessionStorage.setItem('nova_admin_unlocked', '1');
+    lockErr.textContent = '';
+    unlockAdmin();
+  } else {
+    lockErr.textContent = '密码错误，请重试';
+    lockPwd.value = '';
+    lockPwd.focus();
+  }
 });
 
-if (sessionStorage.getItem('nova_admin_unlocked') === '1') { unlockAdmin(); } else { lockPwd.focus(); }
+(async function start(){
+  await loadPwd();
+  if (sessionStorage.getItem('nova_admin_unlocked') === '1') {
+    unlockAdmin();
+  } else {
+    lockPwd.focus();
+  }
+})();
 </script>
 </body>
 </html>
